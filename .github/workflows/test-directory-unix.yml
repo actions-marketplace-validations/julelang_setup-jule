@@ -1,10 +1,10 @@
-name: Action Validation - Directory (latest, UNIX-Like)
+name: Action Validation - Directory (latest, UNIX-like)
 on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup Jule
         uses: julelang/setup-jule@master
         with:

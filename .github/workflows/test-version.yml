@@ -7,9 +7,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macOS-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup Jule
         uses: julelang/setup-jule@master
         with:
-          version: jule0.1.7
+          version: jule0.2.2
           directory: .
