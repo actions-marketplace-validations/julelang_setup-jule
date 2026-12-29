@@ -20,6 +20,16 @@ inputs:
 runs:
   using: "composite"
   steps:
+    # Windows CI build failures caused by an incompatibility
+    # between LLVM Clang and the MSVC Standard Library version.
+    # Upgrade LLVM before building to ensure compatibiltiy.
+    - name: Update LLVM (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        choco upgrade llvm -y --no-progress
+        $env:Path = "C:\Program Files\LLVM\bin;$env:Path"
+        clang++ --version
     - name: Adjust Directory (UNIX-like)
       if: runner.os == 'Linux' || runner.os == 'macOS'
       shell: bash
@@ -47,7 +57,7 @@ runs:
         if [[ "$RUNNER_OS" == "Windows" ]]; then
           os="windows"
         elif [[ "$RUNNER_OS" == "macOS" ]]; then
-          os="darwin"
+          os="macos"
         elif [[ "$RUNNER_OS" == "Linux" ]]; then
           os="linux"
         else
@@ -66,7 +76,7 @@ runs:
           exit 1
         fi
         target="${os}-${arch}"
-        if [[ "$target" == "darwin-arm64" ]] || [[ "$target" == "darwin-amd64" ]]; then
+        if [[ "$target" == "macos-arm64" ]] || [[ "$target" == "macos-amd64" ]]; then
           :
         elif [[ "$target" == "linux-arm64" ]] || [[ "$target" == "linux-amd64" ]] || [[ "$target" == "linux-i386" ]]; then
           :
@@ -83,9 +93,9 @@ runs:
         else
           version=${{ inputs.version }}
           if [[ ${{ inputs.version }} == "latest" ]] || [[ ${{ inputs.version }} == "current" ]]; then
-            version="jule0.2.2"
+            version="jule0.3.0"
           fi
-          if [[ "$target" == "darwin-arm64" ]] || [[ "$target" == "darwin-amd64" ]]; then
+          if [[ "$target" == "macos-arm64" ]] || [[ "$target" == "macos-amd64" ]]; then
             curl -L -o release.tar.xz "https://github.com/julelang/jule/releases/download/$version/$version-$target.tar.xz"
             tar -xf release.tar.xz -C "$DIRECTORY"
           elif [[ "$target" == "linux-arm64" ]] || [[ "$target" == "linux-amd64" ]] || [[ "$target" == "linux-i386" ]]; then
